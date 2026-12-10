@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.ebcache/
+*.exe
+*.blockmap
+app/index.backup-*.html
+.DS_Store
+Thumbs.db
