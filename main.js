@@ -160,7 +160,10 @@ function createWindow(){
        所以最小化/最大化/关闭的手感、Win11 的贴边布局、双击最大化全都还是系统的，
        不是我们自己画三个假按钮 */
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#ffffff', symbolColor: '#2c241d', height: 53 },
+    /* overlay 只负责那三个原生按钮，底色必须透明。之前填 #fff 想跟工具栏同色，
+       结果这块底色不跟着工具栏走：它按系统缩放比单独铺了一块，在 200% 缩放的屏幕上
+       比工具栏高出一倍，右上角就多出一块白补丁。透明之后只留按钮本体 */
+    titleBarOverlay: { color: 'rgba(0,0,0,0)', symbolColor: '#2c241d', height: 53 },
     show: false,
     webPreferences: {
       contextIsolation: true,
