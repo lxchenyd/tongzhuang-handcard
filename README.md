@@ -91,4 +91,4 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-
 
 ## 许可
 
-未授权。代码仅作者自用，如需使用请联系作者。
+[MIT](LICENSE) © 2026 chenyudong01
