@@ -1,7 +1,7 @@
 {
   "name": "tongzhuang-handcard",
   "productName": "童装产品手卡",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "童装产品手卡 · 本地版（Excel 带图导入 / 多款多页 / 一次出 PDF）",
   "main": "main.js",
   "author": "知识库",
@@ -9,7 +9,9 @@
   "scripts": {
     "start": "electron .",
     "sync": "node sync.js",
-    "build": "electron-builder --win portable"
+    "prebuild": "node sync.js",
+    "build": "electron-builder --win nsis",
+    "build:portable": "electron-builder --win portable"
   },
   "devDependencies": {
     "electron": "45.6.0",
@@ -22,9 +24,24 @@
     "files": ["main.js", "preload.js", "app/**/*", "package.json"],
     "win": {
       "icon": "build/icon.ico",
-      "target": [{ "target": "portable", "arch": ["x64"] }]
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
     },
-    "portable": { "artifactName": "童装产品手卡.exe" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "童装产品手卡",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerLanguages": ["zh_CN"],
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "童装产品手卡-安装包-${version}.exe"
+    },
+    "portable": { "artifactName": "童装产品手卡-绿色版.exe" },
     "compression": "maximum"
   }
 }
