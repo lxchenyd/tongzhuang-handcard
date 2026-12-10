@@ -8,22 +8,31 @@
   :root{
     --ink:#3a2c23; --ink2:#7a6857; --paper:#fbf8f1; --cell:#ffffff;
     --line:#d9cdba; --soft:#f2ece0; --deep:#54402f; --red:#8b1f17; --red2:#6b1610;
-    --photo:#e7e0d2; --ph1:#9c907c; --ph2:#b3a794; --gold:#ffd98a;
+    --photo:#e7e0d2; --ph1:#9c907c; --ph2:#b3a794; --gold:#ffd98a; --brand:#ffffff; --aqua:transparent;
+    --deepInk:#54402f; --onDeep:#ffffff; --onDeepDim:rgba(255,255,255,.76); --onDeepLine:rgba(255,255,255,.34);
   }
   body[data-theme="ink"]{
     --ink:#141414; --ink2:#6a6a6a; --paper:#fff; --cell:#fff; --line:#d3d3d3;
     --soft:#f4f4f4; --deep:#141414; --red:#d0021b; --red2:#a80116;
-    --photo:#f0f0f0; --ph1:#8c8c8c; --ph2:#b0b0b0; --gold:#ffdf9e;
+    --photo:#f0f0f0; --ph1:#8c8c8c; --ph2:#b0b0b0; --gold:#ffdf9e; --brand:#ffffff;
+    --deepInk:#141414; --onDeep:#ffffff; --onDeepDim:rgba(255,255,255,.76); --onDeepLine:rgba(255,255,255,.34);
   }
+  /* 蓝 = 潘通 2027 年度色 Aqua Splash #85CED1，整体铺原色，不做任何压深或分层。
+     款号继续保持金色、品名与品牌名保持白色 —— 注意白字在这个底色上对比只有 1.8，
+     字号够大能看出形，但整体是「浅水色 + 浅字」的轻盈效果，不是深底白字的强反差。
+     唯一例外是预售数量（白卡上），那处必须用深色，单独走 --deepInk */
   body[data-theme="blue"]{
-    --ink:#22384a; --ink2:#5d7488; --paper:#f8fbfe; --cell:#ffffff; --line:#ccdae6;
-    --soft:#e9f1f8; --deep:#2f5c86; --red:#c1442c; --red2:#9c331f;
-    --photo:#e4eef7; --ph1:#7f97ab; --ph2:#a6bbc9; --gold:#ffe0a3;
+    --ink:#1c3a3e; --ink2:#5e7b7e; --paper:#fafdfd; --cell:#ffffff; --line:#cde3e3;
+    --soft:#e9f4f4; --deep:#85ced1; --red:#c0442e; --red2:#9a3323;
+    --photo:#e2f0f0; --ph1:#7fa0a2; --ph2:#a8c3c4; --gold:#ffe0a0; --brand:#ffffff;
+    --deepInk:#0b6668; --onDeep:#ffffff; --onDeepDim:rgba(255,255,255,.9); --onDeepLine:rgba(255,255,255,.5);
   }
+  /* 粉 = 蜜桃粉 #BC4A5C。它和暖红几乎同色，价格红必须再沉一档，否则「¥59」糊在标题栏里 */
   body[data-theme="pink"]{
-    --ink:#5b2c3f; --ink2:#9a6b80; --paper:#fff9fb; --cell:#ffffff; --line:#f2d3e0;
-    --soft:#fdeef5; --deep:#c2185b; --red:#d81b60; --red2:#ad1457;
-    --photo:#fdeef5; --ph1:#b07d95; --ph2:#d0a5b8; --gold:#ffe08a;
+    --ink:#43262a; --ink2:#8e6a6e; --paper:#fff9f9; --cell:#ffffff; --line:#f0d6d8;
+    --soft:#fbedee; --deep:#bc4a5c; --red:#8e1b33; --red2:#6e1226;
+    --photo:#faecec; --ph1:#ad8688; --ph2:#cba9ab; --gold:#ffe0a0; --brand:#ffffff;
+    --deepInk:#a83e50; --onDeep:#ffffff; --onDeepDim:rgba(255,255,255,.76); --onDeepLine:rgba(255,255,255,.34);
   }
 
   *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -55,14 +64,44 @@
 
   .ghostbtn{border:1px solid #d5d0c4;background:#fff;color:#6b6459;padding:7px 13px;border-radius:7px;font-size:12.5px;cursor:pointer;font-family:inherit}
   .ghostbtn.on{background:#2c241d;color:#fff;border-color:#2c241d}
+  /* 工具栏：按钮统一 32px 高、垂直居中，避免三种内距拼在一起高低不齐 */
+  .tb button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;line-height:1.1}
+  .tb .divider{width:1px;height:18px;background:#e2dbcd;margin:0 2px;flex:0 0 auto}
+  /* 「数据」下拉：低频的导入/存档收进菜单，工具栏只留常用动作 */
+  .more{position:relative;flex:0 0 auto}
+  .more>button i{font-style:normal;margin-left:4px;font-size:10px;opacity:.6}
+  .moreMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:158px;background:#fff;border:1px solid #d5d0c4;border-radius:9px;box-shadow:0 12px 30px rgba(40,32,24,.18);padding:5px;display:flex;flex-direction:column;gap:1px}
+  .moreMenu[hidden]{display:none}
+  .moreMenu button{display:flex;width:100%;justify-content:flex-start;text-align:left;border:0;background:transparent;padding:0 10px;min-height:31px;border-radius:6px;font-size:12.5px;color:#4a443a;cursor:pointer;font-family:inherit}
+  .moreMenu button:hover{background:#f4f1e8;color:#1a1a1a}
+  .moreMenu hr{border:0;border-top:1px solid #efe9dc;margin:4px 2px}
+  /* 窄屏（平板/小窗口）：先让标题和分组标签退场，保住「打印」不被挤到第二行 */
+  @media (max-width:1150px){
+    .tb h1,.tb .lbl.catCtl,.tb .divider{display:none}
+  }
   .deckBar{display:flex;align-items:center;gap:8px}
   .deckBar[hidden]{display:none}
   .deckBar b{font-size:12.5px;color:#1a1a1a;white-space:nowrap}
   .deckBar select{font-family:inherit;font-size:12.5px;color:#3a2c23;border:1px solid #d5d0c4;border-radius:7px;padding:6px 8px;background:#fff;max-width:280px}
+  /* 多款跳转：原生 select 在 Windows 下是系统蓝高亮，和整套米棕色割裂，换成自绘下拉 */
+  .navSel{position:relative}
+  .navSel>button{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:206px;max-width:280px;border:1px solid #d5d0c4;border-radius:7px;background:#fff;padding:0 10px;font-size:12.5px;color:#3a2c23;font-family:inherit;cursor:pointer}
+  .navSel>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  .navSel>button i{font-style:normal;font-size:9px;color:#a09888;flex:0 0 auto}
+  .navSel>button.on{border-color:#bfb7a6;background:#faf8f2}
+  .navMenu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:304px;max-height:330px;overflow:auto;background:#fff;border:1px solid #d5d0c4;border-radius:9px;box-shadow:0 12px 30px rgba(40,32,24,.18);padding:5px}
+  .navMenu[hidden]{display:none}
+  .navMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:0 9px;min-height:30px;border-radius:6px;font-size:12.5px;color:#4a443a;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .navMenu button:hover{background:#f4f1e8;color:#1a1a1a}
+  .navMenu button.cur{background:#f1ece0;color:#1a1a1a;font-weight:600}
   body.deck .catCtl{display:none}
 
-  .help{display:none;position:fixed;top:56px;right:22px;z-index:60;width:560px;max-width:calc(100vw - 44px);background:#fff;border:1px solid #d5d0c4;border-radius:10px;padding:16px 20px 18px;box-shadow:0 12px 34px rgba(0,0,0,.16);font-size:13px;line-height:1.95;color:#5c554a}
+  .help{display:none;position:fixed;top:64px;right:22px;z-index:80;width:560px;max-width:calc(100vw - 44px);max-height:calc(100vh - 88px);overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #d5d0c4;border-radius:10px;padding:0 20px 18px;box-shadow:0 12px 34px rgba(0,0,0,.16);font-size:13px;line-height:1.95;color:#5c554a}
   .help.on{display:block}
+  .help .hx{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 6px;padding:13px 14px 11px 20px;background:#fff;border-bottom:1px solid #ece7db}
+  .help .hx h4{margin:0;font-size:13.5px;color:#1a1a1a}
+  .help .hxClose{flex:0 0 auto;width:28px;height:28px;padding:0;border:1px solid #e2dccc;border-radius:8px;background:#f6f3ea;color:#5c554a;font-size:18px;line-height:1;cursor:pointer}
+  .help .hxClose:hover{background:#ece7d8;color:#1a1a1a;border-color:#d5cfbf}
   .help h4{font-size:13.5px;color:#1a1a1a;margin-bottom:6px}
   .help b{color:#1a1a1a}
   .help p+p{margin-top:9px}
@@ -70,8 +109,10 @@
   .ruler i{display:inline-block;width:10mm;height:10mm;border:1px solid #333;background:#fff}
 
   .wrap{padding:20px 0 10px;display:flex;flex-direction:column;align-items:center;gap:30px}
-  .deck{display:flex;flex-direction:column;align-items:center;gap:30px}
-  .deck[hidden]{display:none}
+  /* 用 id 选择器：body 在多款模式下也带 .deck 类（用来隐藏品类段控），
+     若这里用 .deck 会连 body 一起变成 flex 居中，把整条工具栏压成内容宽 */
+  #deck{display:flex;flex-direction:column;align-items:center;gap:30px}
+  #deck[hidden]{display:none}
 
   .card{width:297mm;height:210mm;background:var(--paper);padding:5mm;box-shadow:0 10px 36px rgba(50,40,30,.2)}
   .card[hidden]{display:none}
@@ -85,38 +126,41 @@
   .photo{position:relative;background:var(--photo);border:0.25mm solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
   .photo img{width:100%;height:100%;object-fit:contain;background:#fff;display:none}
   .photo img.on{display:block}
-  .photo .rm{display:none;position:absolute;top:1.4mm;right:1.4mm;width:6.2mm;height:6.2mm;border-radius:50%;border:0;background:rgba(58,44,35,.62);color:#fff;font-size:4.2mm;font-weight:700;line-height:1;cursor:pointer;padding:0;font-family:inherit;z-index:3;align-items:center;justify-content:center}
+  .photo .rm{display:none;position:absolute;top:1.4mm;right:1.4mm;width:6.2mm;height:6.2mm;border-radius:50%;border:0;background:rgba(58,44,35,.62);color:#fff;font-size:4.3mm;font-weight:700;line-height:1;cursor:pointer;padding:0;font-family:inherit;z-index:3;align-items:center;justify-content:center}
   .photo:hover .rm{display:flex}
   .photo .rm:hover{background:var(--red)}
-  .photo .ph{font-size:3.6mm;color:var(--ph1);letter-spacing:.06em;text-align:center;line-height:1.7}
-  .photo .ph em{display:block;font-style:normal;font-size:3.1mm;letter-spacing:.02em;color:var(--ph2)}
+  .photo .ph{font-size:3.5mm;color:var(--ph1);letter-spacing:.06em;text-align:center;line-height:1.7}
+  .photo .ph em{display:block;font-style:normal;font-size:3.2mm;letter-spacing:.02em;color:var(--ph2)}
 
   .sizeWrap{flex:1 1 auto;display:flex;flex-direction:column;background:var(--cell);border:0.3mm solid var(--line);overflow:hidden}
   .sizeHd{display:flex;align-items:center;gap:2.6mm;padding:1.9mm 2.6mm;background:var(--deep);flex:0 0 auto}
-  .sizeHd b{font-size:3.9mm;font-weight:700;letter-spacing:.14em;color:#fff}
-  .sizeHd i{font-style:normal;font-size:3.4mm;color:rgba(255,255,255,.76);letter-spacing:.02em}
+  .sizeHd b{font-size:3.9mm;font-weight:700;letter-spacing:.14em;color:var(--onDeep)}
+  .sizeHd i{font-style:normal;font-size:3.5mm;color:var(--onDeepDim);letter-spacing:.02em}
 
   table.size{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
   table.size th,table.size td{text-align:center;vertical-align:middle;line-height:1;border-bottom:0.2mm solid var(--line);border-right:0.2mm solid var(--line);padding:0}
-  table.size th{background:var(--soft);font-weight:700;color:var(--ink2);font-size:3.8mm;letter-spacing:.02em;height:7mm;padding:0 .2mm}
+  table.size th{background:var(--soft);font-weight:700;color:var(--ink2);font-size:3.9mm;letter-spacing:.02em;height:7mm;padding:0 .2mm}
   table.size th:last-child,table.size td:last-child{border-right:0}
   table.size tr:last-child td{border-bottom:0}
-  table.size td{font-size:4.5mm;min-height:11.2mm;height:11.2mm;position:relative}
+  table.size td{font-size:4.3mm;min-height:11.2mm;height:11.2mm;position:relative}
   table.size td > i.c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;white-space:nowrap}
   table.size td:hover:has(> i.c){background:#fff3b8}
   table.size td:focus-within:has(> i.c){background:#ffe894}
   table.size td.money{color:var(--red);font-weight:800}
-  table.size td.sz{font-size:4.7mm;font-weight:800}
-  table.size td.hgt{font-size:4.4mm;font-weight:600;color:var(--ink2);letter-spacing:-.01em}
+  table.size td.sz{font-size:4.8mm;font-weight:800}
+  table.size td.hgt{font-size:4.3mm;font-weight:600;color:var(--ink2);letter-spacing:-.01em}
 
   .right{display:flex;flex-direction:column;min-height:0}
-  .ttlBar{background:var(--deep);color:#fff;padding:4mm 5mm 4.2mm;flex:0 0 auto}
-  .ttlTop{display:flex;justify-content:flex-end;margin-bottom:1.6mm}
-  .ttlTop .k{font-size:3.5mm;letter-spacing:.12em;color:rgba(255,255,255,.74);white-space:nowrap}
+  .ttlBar{background:var(--deep);color:var(--onDeep);padding:4mm 5mm 4.2mm;flex:0 0 auto}
+  /* 品牌名放大：原来是 3.5mm，压在深底上太弱。
+     用固定 6.1mm 行高槽位（原 4.5mm 行 + 1.6mm 下边距）把高度锁死，
+     字号提到 4.6mm 也不会把 ttlBar 撑高、导致整卡内容下移溢出 */
+  .ttlTop{display:flex;align-items:center;justify-content:flex-end;height:6.1mm;margin-bottom:0}
+  .ttlTop .k{font-size:4.6mm;font-weight:700;letter-spacing:.04em;color:var(--brand);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .titleRow{display:flex;align-items:baseline;gap:2.2mm}
-  .codeLbl{font-size:4.2mm;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.76);white-space:nowrap}
+  .codeLbl{font-size:3.9mm;font-weight:700;letter-spacing:.06em;color:var(--onDeepDim);white-space:nowrap}
   .code{font-size:8.2mm;font-weight:900;letter-spacing:.04em;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .vdiv{flex:0 0 auto;align-self:center;width:.3mm;height:6.6mm;background:rgba(255,255,255,.34);margin:0 .6mm}
+  .vdiv{flex:0 0 auto;align-self:center;width:.3mm;height:6.6mm;background:var(--onDeepLine);margin:0 .6mm}
   .ttlBar .n{font-size:8.2mm;font-weight:800;line-height:1.12;letter-spacing:.01em}
 
   .pad{padding:0 5mm}
@@ -128,38 +172,39 @@
   .priceRow .was s{text-decoration:none}
   .priceRow .was s i{font-style:normal;font-variant-numeric:tabular-nums}
 
-  .qty{display:grid;grid-template-columns:auto 20.5mm;column-gap:2mm;row-gap:1.8mm;align-items:center;justify-items:end;align-self:center;margin-left:auto;flex:0 0 auto}
-  .qty .pair{display:contents}
+  .qty{display:flex;flex-direction:column;gap:1.8mm;align-items:flex-end;align-self:center;margin-left:auto;flex:0 0 auto}
+  .qty .pair{display:grid;grid-template-columns:12.6mm auto 4.4mm;column-gap:1.6mm;align-items:center}
   .qty .chip{font-style:normal;font-size:3.9mm;font-weight:800;letter-spacing:.06em;color:#fff;padding:1.2mm 2.2mm;line-height:1;white-space:nowrap;justify-self:start}
-  .qty .chip.hot{background:var(--red)}
-  .qty .chip.pre{background:var(--deep)}
-  .qty .num2{font-style:normal;font-size:6.8mm;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;width:100%;text-align:right}
+  .qty .chip.hot{background:var(--red);color:#fff}
+  .qty .chip.pre{background:var(--deep);color:var(--onDeep)}
+  .qty .num2{font-style:normal;font-size:6.8mm;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;justify-self:end}
+  .qty .u{font-style:normal;font-size:3.5mm;font-weight:700;color:var(--ink2);letter-spacing:.04em;justify-self:start}
   .qty .num2.hot{color:var(--red)}
-  .qty .num2.pre{color:var(--deep)}
+  .qty .num2.pre{color:var(--deepInk)}
 
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
   .f{display:grid;grid-template-columns:17.5mm 1fr;align-items:baseline;gap:0 3mm;padding:3.3mm 0 3.1mm;border-bottom:0.2mm solid var(--line)}
-  .f .l{font-size:3.7mm;color:var(--ink2);letter-spacing:.04em;font-weight:700;white-space:nowrap}
+  .f .l{font-size:3.9mm;color:var(--ink2);letter-spacing:.04em;font-weight:700;white-space:nowrap}
   .f .v{font-size:4.3mm;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .f.wide{grid-column:1 / -1}
-  .f.wide .v{font-size:4.2mm;white-space:normal;overflow:visible;line-height:1.32;text-overflow:clip}
+  .f.wide .v{font-size:4.3mm;white-space:normal;overflow:visible;line-height:1.32;text-overflow:clip}
 
-  .sellBar{display:flex;align-items:center;gap:2.6mm;margin-top:2.6mm;font-size:3.6mm;font-weight:800;letter-spacing:.2em;color:var(--ink2)}
+  .sellBar{display:flex;align-items:center;gap:2.6mm;margin-top:2.6mm;font-size:3.5mm;font-weight:800;letter-spacing:.2em;color:var(--ink2)}
   .sellBar::after{content:"";flex:1;height:0.25mm;background:var(--line);order:1}
-  .sellBar .add{order:2;border:0.25mm dashed var(--line);background:transparent;color:var(--ink2);font-size:3.4mm;font-weight:700;font-family:inherit;letter-spacing:.02em;padding:.8mm 2.2mm;border-radius:1.2mm;cursor:pointer}
+  .sellBar .add{order:2;border:0.25mm dashed var(--line);background:transparent;color:var(--ink2);font-size:3.5mm;font-weight:700;font-family:inherit;letter-spacing:.02em;padding:.8mm 2.2mm;border-radius:1.2mm;cursor:pointer}
   .sellBar .add:hover{background:var(--soft);border-color:var(--ink2)}
 
   .sell{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:5.4mm;padding:2mm 5mm 3mm;overflow:hidden}
   .sell .item{position:relative;display:flex;align-items:center;gap:3.4mm}
-  .sell .n{flex:0 0 auto;width:7.8mm;height:7.8mm;border-radius:50%;background:var(--deep);color:#fff;font-size:4mm;font-weight:800;display:flex;align-items:center;justify-content:center;font-style:normal}
+  .sell .n{flex:0 0 auto;width:7.8mm;height:7.8mm;border-radius:50%;background:var(--deep);color:var(--onDeep);font-size:4.3mm;font-weight:800;display:flex;align-items:center;justify-content:center;font-style:normal}
   .sell .txt{font-size:7.4mm;font-weight:800;line-height:1.22;letter-spacing:.01em}
   .sell .txt em{font-style:normal;color:var(--red)}
-  .sell .item .del{display:none;position:absolute;right:-1.6mm;top:50%;transform:translateY(-50%);width:5.4mm;height:5.4mm;border-radius:50%;border:0;background:#bdb2a0;color:#fff;font-size:4mm;line-height:1;cursor:pointer;font-family:inherit;padding:0;align-items:center;justify-content:center}
+  .sell .item .del{display:none;position:absolute;right:-1.6mm;top:50%;transform:translateY(-50%);width:5.4mm;height:5.4mm;border-radius:50%;border:0;background:#bdb2a0;color:#fff;font-size:4.3mm;line-height:1;cursor:pointer;font-family:inherit;padding:0;align-items:center;justify-content:center}
   .sell .item:hover .del{display:flex}
   .sell .item .del:hover{background:var(--red)}
 
   .warn{display:flex;align-items:center;gap:2.4mm;margin:0 5mm 4.6mm;padding:2.1mm 2.8mm;border:0.35mm solid var(--red);background:rgba(190,50,35,.07);flex:0 0 auto}
-  .warn b{flex:0 0 auto;font-size:3.7mm;font-weight:800;letter-spacing:.1em;color:#fff;background:var(--red);padding:1mm 2.2mm}
+  .warn b{flex:0 0 auto;font-size:3.9mm;font-weight:800;letter-spacing:.1em;color:#fff;background:var(--red);padding:1mm 2.2mm}
   .warn span{font-size:3.9mm;font-weight:600;color:var(--red2);letter-spacing:.02em}
 
   /* ---- 导入面板 / 提示条（只影响屏幕） ---- */
@@ -210,11 +255,11 @@
     .wrap{display:block;padding:0;gap:0}
     .deck{display:block;gap:0}
     /* 满版：一张卡就是一整张 A4 横向（297×210），打印时把「边距」选「无」、缩放 100% */
-    .card{box-shadow:none;page-break-after:always;break-after:page;width:297mm;height:210mm;margin:0;padding:0;break-inside:avoid;overflow:hidden}
-    .card .inner{width:297mm;height:210mm;transform:none}
+    /* 打印/导出 PDF 与屏幕所见一致：卡片留 5mm 纸边、内容区保留 0.4mm 外框线 */
+    .card{box-shadow:none;page-break-after:always;break-after:page;width:297mm;height:210mm;margin:0;padding:5mm;break-inside:avoid;overflow:hidden;background:var(--paper)}
+    .card .inner{width:100%;height:100%;transform:none}
     .card[hidden]{display:none!important}
     .deck .card:last-child{page-break-after:auto;break-after:auto}
-    .inner{border:0}
     .sellBar .add,.sell .item .del,.photo .rm{display:none!important}
   }
 </style>
@@ -223,6 +268,7 @@
 
 <div class="tb">
   <h1>童装产品手卡</h1>
+  <span class="divider"></span>
   <span class="lbl catCtl">品类</span>
   <div class="seg catCtl">
     <button id="k-pants" class="on" onclick="setCat('pants')">裤装</button>
@@ -234,44 +280,49 @@
     <button id="v-blank" class="on" onclick="setView('blank')">空白模板</button>
     <button id="v-demo" onclick="setView('demo')">示例</button>
   </div>
-  <div class="swatch">
-    <b style="background:#54402f" onclick="theme('coffee',this)" title="咖 · 秋冬"></b>
-    <b style="background:#141414" onclick="theme('ink',this)" title="黑白红 · 极简"></b>
-    <b style="background:#2f5c86" onclick="theme('blue',this)" title="雾蓝 · 春夏"></b>
-    <b style="background:#c2185b" onclick="theme('pink',this)" title="樱粉 · 春夏"></b>
-  </div>
   <div class="deckBar" id="deckBar" hidden>
     <span class="lbl">多款</span><b id="deckCount">0 款</b>
-    <select id="deckNav" onchange="jumpCard(this.value)"></select>
+    <div class="navSel" id="navSel">
+      <button type="button" id="navBtn" onclick="toggleNav(event)"><span id="navLabel">第 1 款</span><i>▾</i></button>
+      <div class="navMenu" id="navMenu" hidden></div>
+    </div>
     <button class="ghostbtn" onclick="clearDeck()">清空多款</button>
   </div>
   <div class="sp"></div>
-  <button class="ghostbtn" onclick="openImport()">导入数据</button>
+  <div class="swatch">
+    <b style="background:#54402f" onclick="theme('coffee',this)" title="咖 · 秋冬"></b>
+    <b style="background:#141414" onclick="theme('ink',this)" title="黑白红 · 极简"></b>
+    <b style="background:#85ced1" onclick="theme('blue',this)" title="水漾蓝 · 潘通 2027"></b>
+    <b style="background:#bc4a5c" onclick="theme('pink',this)" title="蜜桃粉 · 春夏"></b>
+  </div>
   <button class="ghostbtn" onclick="downloadTemplate()">下载模板</button>
   <button class="ghostbtn" onclick="document.getElementById('xlsxFile').click()">导入 Excel</button>
   <input type="file" id="xlsxFile" accept=".xlsx" multiple hidden onchange="importXlsx(this)">
-  <button class="ghostbtn" onclick="document.getElementById('imgFiles').click()">导入图片</button>
+  <div class="more" id="moreWrap">
+    <button class="ghostbtn" id="moreBtn" onclick="toggleMore(event)">数据<i>▾</i></button>
+    <div class="moreMenu" id="moreMenu" hidden>
+      <button type="button" onclick="closeMore();openImport()">粘贴导入</button>
+      <button type="button" onclick="closeMore();document.getElementById('imgFiles').click()">导入图片</button>
+      <hr>
+      <button type="button" onclick="closeMore();exportArchive()">导出存档</button>
+      <button type="button" onclick="closeMore();document.getElementById('archFile').click()">导入存档</button>
+    </div>
+  </div>
   <input type="file" id="imgFiles" accept="image/*" multiple hidden onchange="importImagesFrom(this)">
-  <button class="ghostbtn" onclick="exportArchive()">导出存档</button>
-  <button class="ghostbtn" onclick="document.getElementById('archFile').click()">导入存档</button>
   <input type="file" id="archFile" accept=".json,application/json" hidden onchange="importArchive(this)">
-  <button class="ghostbtn" id="helpBtn" onclick="toggleHelp()">? 使用说明</button>
+  <button class="ghostbtn" id="helpBtn" onclick="toggleHelp()">? 说明</button>
   <button class="btn" onclick="doPrintPreview()">打印 / 存 PDF</button>
 </div>
 
 <div class="help" id="helpBox">
-  <h4>用法（改完直接 Ctrl+P 出 PDF）</h4>
-  <p><b>尺码表跟品类走：</b>裤装＝裤长/腰围/臀围，上衣＝衣长/胸围/肩宽，裙装＝裙长/腰围/胸围。表头、尺码、数值都能直接点开改。</p>
-  <p><b>面料成分占最后一行通栏：</b>面 / 里 / 填充 / 罗纹 分开写，成分再多也只换行、不缩字。</p>
-  <p><b>卖点分色：</b>最后一个空格后面的字会自动变红（如「内里加绒 不扎皮肤」），不想要红色就别留空格，输完点一下别处即生效。卖点可点「＋ 加一条」增加，鼠标移到某条上点右侧 × 删除，最多 5 条。</p>
-  <p><b>图片：</b>点空框上传，或把图片直接拖到格子上；只收 JPG/PNG/WEBP/BMP/GIF 位图。鼠标移到已传图片上，点右上角 × 可删掉重传。</p>
-  <p><b>多款图怎么进：</b>两种都行——① 直接在 Excel 每张工作表里插图片（插入 → 图片），每张表最多 4 张，导入时按「从上到下、从左到右」放进 主图 → 色1 → 色2 → 细节；② 图片不放表里，文件名开头写款号（<b>100001.jpg</b>、<b>100001-2.jpg</b>），全选拖到页面空白处或点「导入图片」，按款号自动分。<br>带图的款请用「导入 Excel」读文件：Ctrl+C / Ctrl+V 是带不过图片的。表里的图会自动压到长边 1800px，打印够用。</p>
-  <p><b>校纸：</b>满版排版，一张卡就是一整张 A4 横向（297×210mm）。打印时把边距选「无」、缩放 100%，一卡一页；量方块<span class="ruler"><i></i></span>应是 <b>10mm</b>。边距选默认（1cm）会少 2cm 高度，就会掉到第二页。</p>
-  <p><b>下载模板 / 怎么填：</b>点工具栏<b>「下载模板」</b>拿到横排数据表，<b>一行一款</b>。<b>「手卡数据」</b>26 列固定表头：品牌 / 款号 / 品名 / 模板品类（写 裤装、上衣、裙装）/ 款式类型 / 季节 / 版型 / 颜色 / 尺码范围 / 面料成分 / 执行标准 / 安全类别 / 发货时效 / 吊牌价 / 售价 / 现货数量 / 预售数量 / 卖点1–5 / 主图 / 色1 / 色2 / 细节图。卖点最多 5 条，一条一格，不够就空着。图直接插在最后四列的格子里（WPS「嵌入单元格」或普通插入都认）。尺码填在<b>「尺码明细」</b>表，按款号自动对上，不用自己算哪个品类的量法。填完存 .xlsx，点「导入 Excel」。</p>
-  <p><b>一次导入多款：</b>横排模板一行一款，有几行就生成几页 A4，Ctrl+P 一次出整份 PDF。<br>也兼容旧写法：每款一张工作表（竖排「字段 / 填写内容」表），或把多款带表头纵向排开整块粘贴，都会自动拆成多页。单款只粘一块也行。</p>
-  <p><b>多款状态：</b>顶部会显示「共 N 款」和跳转下拉；每张卡都能直接改、单独传图。改完点「打印 / 存 PDF」就是 N 页；不想要了按「清空多款」回到单款。</p>
-  <p><b>存档：</b>「导出存档」把整张手卡（含图片）存成 .json；多款时导出的是整份 N 款，能一次性读回来。「导入存档」读回 .json。</p>
-  <p><b>注意：</b>本页不保存数据，刷新即恢复模板；出完 PDF 就是最终留档。</p>
+  <div class="hx"><h4>用法</h4><button type="button" class="hxClose" onclick="toggleHelp()" title="关闭（Esc）">×</button></div>
+  <p><b>尺码表跟品类走：</b>裤装＝裤长/腰围/臀围，上衣＝衣长/胸围/肩宽，裙装＝裙长/腰围/胸围。表头和数值都能直接点开改。</p>
+  <p><b>卖点：</b>一条一行，最后那个空格后面的字自动变红（不要红就别留空格）；最多 5 条，悬停点 × 删。</p>
+  <p><b>图片：</b>点空框上传或拖到格子上，每款最多 4 张。<b>带图必须用「导入 Excel」</b>，Ctrl+C/V 带不过图片。</p>
+  <p><b>多款：</b>Excel 一行一款，有几行就出几页；顶部「多款」下拉可直接跳转，改完点「打印 / 存 PDF」一次出整份。</p>
+  <p><b>模板：</b>点「下载模板」拿 26 列横排表，尺码填<b>「尺码明细」</b>表，按款号自动对上。</p>
+  <p><b>出 PDF：</b>Ctrl+P，边距选「无」、缩放 100%、A4 横向，一张卡一页；量方块<span class="ruler"><i></i></span>是 <b>10mm</b> 就对了（边距留 1cm 会掉到第二页）。建议用 <b>Chrome / Edge</b> 导出，QQ 浏览器可能多出一张空白页。</p>
+  <p><b>注意：</b>本页不保存数据，刷新即恢复模板；出完 PDF 请自己留档。</p>
 </div>
 
 <div class="wrap">
@@ -326,8 +377,8 @@
           <span class="unit">起</span>
           <span class="was">吊牌价 <s>¥<i contenteditable>000.00</i></s></span>
           <div class="qty">
-            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>0000</i></span>
-            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>0000</i></span>
+            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>0000</i><b class="u">件</b></span>
+            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>0000</i><b class="u">件</b></span>
           </div>
         </div>
 
@@ -403,8 +454,8 @@
           <span class="unit">起</span>
           <span class="was">吊牌价 <s>¥<i contenteditable>239.00</i></s></span>
           <div class="qty">
-            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>314</i></span>
-            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>600</i></span>
+            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>314</i><b class="u">件</b></span>
+            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>600</i><b class="u">件</b></span>
           </div>
         </div>
 
@@ -480,8 +531,8 @@
           <span class="unit">起</span>
           <span class="was">吊牌价 <s>¥<i contenteditable>169.00</i></s></span>
           <div class="qty">
-            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>520</i></span>
-            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>300</i></span>
+            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>520</i><b class="u">件</b></span>
+            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>300</i><b class="u">件</b></span>
           </div>
         </div>
 
@@ -557,8 +608,8 @@
           <span class="unit">起</span>
           <span class="was">吊牌价 <s>¥<i contenteditable>299.00</i></s></span>
           <div class="qty">
-            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>180</i></span>
-            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>240</i></span>
+            <span class="pair"><i class="chip hot">现货</i><i class="num2 hot" contenteditable>180</i><b class="u">件</b></span>
+            <span class="pair"><i class="chip pre">预售</i><i class="num2 pre" contenteditable>240</i><b class="u">件</b></span>
           </div>
         </div>
 
@@ -941,11 +992,54 @@
     i.textContent = v === '' ? ZW : v;   /* 空则补零宽空格；有字则清掉它，复制出去不带隐藏字符 */
   }, true);
 
+  function placeHelp(){
+    var h = document.getElementById('helpBox');
+    if(!h || !h.classList.contains('on')) return;
+    /* 面板要贴着工具栏下沿，但宿主（豆包/飞书网页应用）会给 <html> 灌 padding-top，
+       此时工具栏根本不在 y=0。只按 height 算会让面板整体上移、把工具栏连打印按钮一起盖住，
+       所以必须用它自己的 rect.bottom */
+    var bottom = Math.round(document.querySelector('.tb').getBoundingClientRect().bottom);
+    if(!(bottom > 0)) bottom = 0;
+    h.style.top = (bottom + 10) + 'px';
+    h.style.maxHeight = 'calc(100vh - ' + (bottom + 24) + 'px)';
+  }
   function toggleHelp(){
     var h = document.getElementById('helpBox');
     var on = h.classList.toggle('on');
     document.getElementById('helpBtn').classList.toggle('on', on);
+    if(on) placeHelp();
   }
+  /* 工具栏是 sticky：滚动后它会吸到视口顶端，面板得跟着重新贴一次 */
+  window.addEventListener('scroll', placeHelp, {passive: true});
+  function toggleMore(e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    var m = document.getElementById('moreMenu');
+    if(!m) return;
+    var open = m.hasAttribute('hidden');
+    if(open){ m.removeAttribute('hidden'); } else { m.setAttribute('hidden',''); }
+    var b = document.getElementById('moreBtn');
+    if(b) b.classList.toggle('on', open);
+  }
+  function closeMore(){
+    var m = document.getElementById('moreMenu');
+    if(m) m.setAttribute('hidden','');
+    var b = document.getElementById('moreBtn');
+    if(b) b.classList.remove('on');
+  }
+  document.addEventListener('click', function(e){
+    var w = document.getElementById('moreWrap');
+    if(w && !w.contains(e.target)) closeMore();
+    var n = document.getElementById('navSel');
+    if(n && !n.contains(e.target)) closeNav();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      var h = document.getElementById('helpBox');
+      if(h && h.classList.contains('on')) toggleHelp();
+      closeMore();
+      closeNav();
+    }
+  });
 
   /* ==================================================================
      导入 / 存档
@@ -2336,14 +2430,51 @@
     if(!DECK.length){ bar.hidden = true; return; }
     bar.hidden = false;
     document.getElementById('deckCount').textContent = DECK.length + ' 款 / ' + DECK.length + ' 页';
-    var sel = document.getElementById('deckNav');
-    var keep = sel.value;
-    sel.innerHTML = DECK.map(function(c, i){
+    var menu = document.getElementById('navMenu');
+    if(!menu) return;
+    var keep = navIdx;
+    menu.innerHTML = DECK.map(function(c, i){
       var code = zstrip(q1('.code', c).textContent).trim();
       var name = zstrip(q1('.ttlBar .n', c).textContent).trim();
-      return '<option value="' + i + '">' + esc2s((i + 1) + '. ' + (code ? code + ' ' : '') + (name || '未命名')) + '</option>';
+      var t = (i + 1) + '. ' + (code ? code + ' ' : '') + (name || '未命名');
+      return '<button type="button" data-i="' + i + '" onclick="pickNav(' + i + ')">' + esc2s(t) + '</button>';
     }).join('');
-    sel.value = keep && +keep < DECK.length ? keep : '0';
+    setNavIdx(keep < DECK.length ? keep : 0);
+  }
+
+  var navIdx = 0;
+  function setNavIdx(i){
+    var items = document.querySelectorAll('#navMenu button');
+    if(!items.length) return;
+    if(i < 0) i = 0;
+    if(i > items.length - 1) i = items.length - 1;
+    navIdx = i;
+    for(var k = 0; k < items.length; k++){
+      if(k === i){ items[k].classList.add('cur'); } else { items[k].classList.remove('cur'); }
+    }
+    var lab = document.getElementById('navLabel');
+    if(lab) lab.textContent = items[i].textContent;
+  }
+
+  function toggleNav(e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    var m = document.getElementById('navMenu');
+    if(!m) return;
+    var open = m.hasAttribute('hidden');
+    if(open){ m.removeAttribute('hidden'); } else { m.setAttribute('hidden',''); }
+    var b = document.getElementById('navBtn');
+    if(b) b.classList.toggle('on', open);
+  }
+  function closeNav(){
+    var m = document.getElementById('navMenu');
+    if(m) m.setAttribute('hidden','');
+    var b = document.getElementById('navBtn');
+    if(b) b.classList.remove('on');
+  }
+  function pickNav(i){
+    closeNav();
+    setNavIdx(i);
+    jumpCard(i);
   }
 
   function jumpCard(v){
@@ -2362,11 +2493,9 @@
 
   window.addEventListener('scroll', function(){
     if(!DECK.length) return;
-    var sel = document.getElementById('deckNav');
-    if(!sel) return;
     var idx = 0;
     DECK.forEach(function(c, i){ if(c.getBoundingClientRect().top <= 70) idx = i; });
-    if(+sel.value !== idx) sel.value = idx;
+    if(idx !== navIdx) setNavIdx(idx);
   }, {passive: true});
 
   /* 改了卡上的款号 / 品名，顶部下拉的名字跟着变 */
