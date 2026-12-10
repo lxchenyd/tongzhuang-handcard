@@ -164,6 +164,12 @@ function createWindow(){
     }
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  /* 隐藏 Electron 模板菜单「文件 / 编辑 / 视图 / 帮助」——那是 Win32 时代的外观，
+     而且功能全在自己的工具栏和右键里都有了，重复且割裂。
+     用 autoHide 而不是删菜单：accelerator（Ctrl+E 导出、Ctrl+P 打印预览）
+     和复制粘贴等 role 全部保留，按一下 Alt 还能临时唤出 */
+  win.setAutoHideMenuBar(true);
+  win.setMenuBarVisibility(false);
   /* 一屏放下整张 A4 横版（高 DPI / 小屏时窗口会挤，直接最大化） */
   win.once('ready-to-show', function(){ win.maximize(); win.show(); });
   /* ready-to-show 万一没来（某些显卡/远程桌面），页面加载完也照样显示 */
