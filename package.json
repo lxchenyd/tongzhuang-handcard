@@ -1,7 +1,7 @@
 {
   "name": "tongzhuang-handcard",
   "productName": "童装产品手卡",
-  "version": "1.1.8",
+  "version": "1.2.0",
   "description": "童装产品手卡 · 本地版（Excel 带图导入 / 多款多页 / 一次出 PDF）",
   "main": "main.js",
   "author": "知识库",
