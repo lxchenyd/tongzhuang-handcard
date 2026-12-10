@@ -53,6 +53,25 @@
     padding:9px 20px;background:rgba(255,255,255,.96);border-bottom:1px solid #d5d0c4;
   }
   .tb h1{font-size:14px;font-weight:700}
+  /* exe 版：整条工具栏就是窗口标题栏（Electron 用 titleBarStyle:'hidden' + titleBarOverlay）。
+     空白处拖动窗口、双击最大化，右侧 152px 留给系统窗口按钮，所以那里不能再放东西。
+     网页版 body 上没有 .is-app，这两条规则不生效，一行都不影响 */
+  body.is-app .tb{-webkit-app-region:drag;padding-right:152px;flex-wrap:nowrap}
+  /* 不许压窄：窗口一变窄 flex 会把按钮挤成两行字，标题栏高度就从 53 跳到 64，
+     整页往下跳一下。宁可让窗口有最小宽度，也不让这一条变形 */
+  body.is-app .tb > *{flex-shrink:0}
+  body.is-app .tb button,
+  body.is-app .tb .seg button{white-space:nowrap}
+  /* 窗口比 1290 窄时先让标题和分组标签退场，给右侧的窗口按钮腾地方 */
+  @media (max-width:1290px){
+    body.is-app .tb h1,body.is-app .tb .divider{display:none}
+  }
+  body.is-app .tb button,
+  body.is-app .tb .seg,
+  body.is-app .tb .swatch,
+  body.is-app .tb .more,
+  body.is-app .tb .navSel,
+  body.is-app .tb select{-webkit-app-region:no-drag}
   .tb .lbl{font-size:12px;color:#8a8478;letter-spacing:.08em}
   .swatch{display:flex;gap:6px}
   .swatch b{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #c9c2b4}
@@ -653,6 +672,10 @@
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" onclick="undoImport()">撤销</button></div>
 
 <script>
+  /* 桌面版（Electron）会注入 window.handcard；有这个标记就把整条工具栏切成窗口标题栏，
+     网页版没有这个对象，什么都不会发生 */
+  try{ if(window.handcard) document.body.classList.add('is-app'); }catch(e){}
+
   var CAT = 'pants';
   var VIEW = 'blank';
   var DECK = [];   /* 多款：每个元素是一张 .card DOM，空数组 = 单款模式 */

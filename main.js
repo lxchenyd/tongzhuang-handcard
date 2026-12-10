@@ -151,10 +151,16 @@ function createWindow(){
   win = new BrowserWindow({
     width: Math.min(1400, area.width),
     height: Math.min(940, area.height),
-    minWidth: 1120,
+    minWidth: 1280,
     minHeight: 700,
     backgroundColor: '#ece7dc',
     title: '童装产品手卡',
+    /* 不要系统那条白标题栏：整条工具栏自己就是标题栏（页面里 body.is-app 会把 .tb 变成拖拽区，
+       右侧留 152px 给下面的窗口按钮）。titleBarOverlay 用的是系统原生按钮，
+       所以最小化/最大化/关闭的手感、Win11 的贴边布局、双击最大化全都还是系统的，
+       不是我们自己画三个假按钮 */
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#ffffff', symbolColor: '#2c241d', height: 53 },
     show: false,
     webPreferences: {
       contextIsolation: true,
