@@ -21,6 +21,7 @@
     "appId": "local.handcard.tongzhuang",
     "productName": "童装产品手卡",
     "directories": { "output": "dist", "buildResources": "build" },
+    "electronDist": "node_modules/electron/dist",
     "files": ["main.js", "preload.js", "app/**/*", "package.json"],
     "win": {
       "icon": "build/icon.ico",
