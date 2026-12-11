@@ -102,6 +102,24 @@
   @media (max-width:1150px){
     .tb h1,.tb .lbl.catCtl,.tb .divider{display:none}
   }
+  /* 4K 屏（CSS 视口 ≥2400）：工具栏整体放大一档。
+     12.5px 的字在 4K 上只有 1080p 的一半大，不放大用起来费眼 */
+  @media screen and (min-width:2400px){
+    .tb{padding:13px 28px;gap:13px}
+    .tb h1{font-size:19px}
+    .tb .cardSeg button{padding:8px 13px;font-size:16px}
+    .tb .lbl{font-size:16px}
+    .seg button{padding:8px 17px;font-size:17px}
+    .ghostbtn{padding:10px 18px;font-size:17px;border-radius:9px}
+    .btn{padding:11px 22px;font-size:18px;border-radius:9px}
+    .swatch b{width:30px;height:30px}
+    .deckBar b{font-size:17px}
+    .deckBar select,.navSel>button{font-size:17px}
+    .deckBar select{padding:8px 12px}
+    .more>button i{font-size:13px}
+    .moreMenu button{font-size:17px;min-height:42px}
+    .tb .divider{height:24px}
+  }
   .deckBar{display:flex;align-items:center;gap:8px}
   .deckBar[hidden]{display:none}
   .deckBar b{font-size:12.5px;color:#1a1a1a;white-space:nowrap}
@@ -283,15 +301,12 @@
      不靠网格自己分页（网格分页会把第 4 张甩到下一页） */
   body[data-card="sample"] .sdeck{
     display:flex;flex-direction:column;align-items:center;gap:10mm;padding:10mm 0 14mm;
-    /* screen 上把 A6 放大看：1:1 显示只有 105mm 宽，字太小。
-       按窗口宽度铺满两列；打印时 print 里强制 zoom:1，不影响出片尺寸 */
-    zoom:min(2.4, calc((100vw - 72px) / 794px));
+    /* 屏幕上要看得清：--sz 和 --scols 由 layoutSample() 按窗口尺寸算，
+       1080p 铺四张一排、窄窗口退回两列，4K 放大到 2 倍多。打印不受影响 */
+    --sz:1.4;--scols:2;
+    zoom:var(--sz);
   }
-  /* 只有一款时只有一张竖卡，横向撑到接近窗口宽，看得清；纵向超出就滚动 */
-  body[data-card="sample"] .sdeck:has(> .spage > .scard:only-child){
-    zoom:min(2, calc((100vw - 88px) / 397px));
-  }
-  .spage{display:grid;grid-template-columns:105mm 105mm;gap:8mm;justify-content:center}
+  .spage{display:grid;grid-template-columns:repeat(var(--scols,2),105mm);gap:8mm;justify-content:center}
   /* 只有一款时不必留两个空位，单张居中 */
   .spage:has(> .scard:only-child){grid-template-columns:105mm}
   .scard{
@@ -857,7 +872,49 @@
       });
       host.appendChild(page);
     }
+    layoutSample();
   }
+
+  /* 屏幕预览自适应：1080p 宽窗口铺四张一排、窄窗口退回两列，
+     4K 再把整组放大到两三倍。只动屏幕上的 --sz / --scols，
+     打印时 print 里 zoom 强制 1、列数固定 105mm×2，出片尺寸不受影响 */
+  function layoutSample(){
+    var sd = q1('#sdeck');
+    if(!sd) return;
+    var cards = qa1('#sdeck .scard');
+    if(!cards.length) return;
+    var mmToPx = 96 / 25.4;
+    var cardW = 105 * mmToPx, cardH = 148 * mmToPx;
+    var availW = Math.max(320, window.innerWidth - 56);
+    /* 可用高度按卡区真实起点算：工具栏在小屏 46px、4K 断点涨到 60 多，写死会算错 */
+    var t = sd.getBoundingClientRect().top;
+    var availH = Math.max(320, window.innerHeight - (t > 0 ? t : 96) - 20);
+    var minW = 420;              /* 一张卡窄于这个字就开始发糊 */
+    var cols = 1;
+    if(cards.length >= 4 && availW >= 4 * minW) cols = 4;
+    else if(cards.length >= 2 && availW >= 2 * minW) cols = 2;
+    var gap = 8;                 /* mm，跟 .spage 的 gap 一致 */
+    var z = availW / ((cols * 105 + (cols - 1) * gap) * mmToPx);
+    if(cards.length === 1){
+      /* 只有一张：受高度约束（卡 148 + 上下留白 24mm），别让它一屏都放不下 */
+      z = Math.min(z, availH / (172 * mmToPx));
+    }else{
+      /* 多张：让第一行的卡整张落在一屏里（148 + 上下留白 24mm）。
+         大屏上这条永远不生效，只在小笔记本上把倍率压下来，
+         免得一屏只看得到半张卡、还得滚着找价格 */
+      z = Math.min(z, (availH * 1.05) / (172 * mmToPx));
+    }
+    z = Math.max(1, Math.min(z, 3.2));
+    sd.style.setProperty('--scols', String(cols));
+    sd.style.setProperty('--sz', z.toFixed(3));
+  }
+
+  var sResizeT;
+  window.addEventListener('resize', function(){
+    if(CARD !== 'sample') return;
+    clearTimeout(sResizeT);
+    sResizeT = setTimeout(layoutSample, 120);
+  });
 
   function makeSampleCard(card){
     var txt = function(sel){ var e = card.querySelector(sel); return e ? cleanVal(e.textContent) : ''; };
