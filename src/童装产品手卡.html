@@ -283,6 +283,13 @@
      不靠网格自己分页（网格分页会把第 4 张甩到下一页） */
   body[data-card="sample"] .sdeck{
     display:flex;flex-direction:column;align-items:center;gap:10mm;padding:10mm 0 14mm;
+    /* screen 上把 A6 放大看：1:1 显示只有 105mm 宽，字太小。
+       按窗口宽度铺满两列；打印时 print 里强制 zoom:1，不影响出片尺寸 */
+    zoom:min(2.4, calc((100vw - 72px) / 794px));
+  }
+  /* 只有一款时只有一张竖卡，横向撑到接近窗口宽，看得清；纵向超出就滚动 */
+  body[data-card="sample"] .sdeck:has(> .spage > .scard:only-child){
+    zoom:min(2, calc((100vw - 88px) / 397px));
   }
   .spage{display:grid;grid-template-columns:105mm 105mm;gap:8mm;justify-content:center}
   /* 只有一款时不必留两个空位，单张居中 */
@@ -348,7 +355,7 @@
     /* 样衣卡：A4 竖版 2×2，四张连线裁开。尺寸 105×148 正好 2 列 × 2 行 = 210×296，
        留 1mm 余量给纸张误差；虚线画在卡片内侧，裁的时候不会切到内容 */
     body[data-card="sample"] .sdeck{
-      display:block!important;width:210mm;padding:0;margin:0;
+      display:block!important;width:210mm;padding:0;margin:0;zoom:1!important;
     }
     body[data-card="sample"] .spage{
       display:block!important;position:relative!important;
