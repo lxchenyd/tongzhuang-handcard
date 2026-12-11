@@ -279,47 +279,42 @@
      信息优先级按「样衣间找样」排：款号最大、颜色尺码紧挨着、状态单独一条色带 */
   body[data-card="sample"] .wrap{display:none}
   .sdeck{display:none}
+  /* 四张一页：每 4 张包一层 .spage，打印时一页就是一整张 A4，
+     不靠网格自己分页（网格分页会把第 4 张甩到下一页） */
   body[data-card="sample"] .sdeck{
-    display:grid;grid-template-columns:105mm 105mm;gap:8mm;justify-content:center;
-    padding:10mm 0 14mm;
+    display:flex;flex-direction:column;align-items:center;gap:10mm;padding:10mm 0 14mm;
   }
+  .spage{display:grid;grid-template-columns:105mm 105mm;gap:8mm;justify-content:center}
   /* 只有一款时不必留两个空位，单张居中 */
-  body[data-card="sample"] .sdeck:has(> .scard:only-child){grid-template-columns:105mm}
+  .spage:has(> .scard:only-child){grid-template-columns:105mm}
   .scard{
     width:105mm;height:148mm;background:var(--paper);color:var(--ink);overflow:hidden;
     display:flex;flex-direction:column;box-shadow:0 8px 26px rgba(50,40,30,.18);
   }
-  .sTop{height:11mm;flex:0 0 auto;background:var(--deep);color:var(--onDeep);display:flex;align-items:center;justify-content:space-between;padding:0 4mm}
-  .sTop .br{font-size:3.3mm;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sTop .ty{font-size:2.8mm;font-weight:700;background:rgba(255,255,255,.24);padding:.7mm 2mm;border-radius:1.2mm;white-space:nowrap}
-  .sBody{flex:1;padding:4mm;display:flex;flex-direction:column;min-height:0}
+  /* 品牌条：细一条就够，对外看样靠的是图不是色块 */
+  .sTop{height:9mm;flex:0 0 auto;background:var(--deep);color:var(--onDeep);display:flex;align-items:center;justify-content:space-between;padding:0 4.5mm}
+  .sTop .br{font-size:3.4mm;font-weight:800;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sTop .se{font-size:2.5mm;font-weight:600;letter-spacing:.14em;color:var(--onDeepDim);white-space:nowrap}
+  /* 主图：满宽铺开，商品图完整不裁，图大才是展示卡 */
+  .sPic{height:65mm;flex:0 0 auto;background:#fff;position:relative;overflow:hidden;border-bottom:.3mm solid var(--line)}
+  .sPic img{width:100%;height:100%;object-fit:contain;display:block}
+  .sPic span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6mm;color:var(--ph1);background:var(--photo)}
+  .sMain{flex:1;padding:4.2mm 4.5mm 4.2mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .sCode{font-size:8mm;font-weight:800;line-height:1;color:var(--deepInk);letter-spacing:.02em}
-  .sName{font-size:3.4mm;font-weight:600;line-height:1.3;margin-top:1.6mm;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sMid{display:flex;gap:3.4mm;margin-top:3mm}
-  .sPic{width:42mm;height:42mm;flex:0 0 auto;background:var(--photo);border:.4mm solid var(--line);overflow:hidden;position:relative}
-  .sPic img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
-  .sPic span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6mm;color:var(--ph1)}
-  .sAttrs{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2mm;font-size:2.9mm;min-width:0;padding:.5mm 0}
-  .sAttrs .r{display:flex;gap:1.6mm;align-items:baseline}
-  .sAttrs .r i{font-style:normal;color:var(--ink2);width:9mm;flex:0 0 auto;letter-spacing:.05em}
-  .sAttrs .r b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sState{margin-top:3mm;background:var(--soft);border-left:1.2mm solid var(--red);padding:2mm 2.6mm;font-size:3.2mm;display:flex;gap:2mm;align-items:center;flex:0 0 auto}
-  .sState b{font-weight:800;color:var(--red);letter-spacing:.08em;font-size:2.8mm}
-  .sState span{color:var(--ink);font-weight:600}
-  .sState .ed{border-bottom:none}
-  /* 备注：样衣间真正要写的是「哪里要改」，给一块能手写的虚线区，不够写就自己备注本 */
-  .sNote{margin-top:3mm;flex:1;min-height:0;display:flex;flex-direction:column}
-  .sNote .k{font-size:2.5mm;color:var(--ph1);letter-spacing:.06em;margin-bottom:1.2mm}
-  .sNote .v{flex:1;border:.3mm dashed var(--line);padding:2mm;font-size:2.9mm;line-height:1.6;color:var(--ink2);outline:none}
-  .sNote .v:focus{background:rgba(133,206,209,.16);border-color:var(--aqua)}
-  .sFoot{margin-top:2.4mm;border-top:.4mm dashed var(--line);padding:2.4mm 4mm 3mm;font-size:2.6mm;color:var(--ink2);flex:0 0 auto}
-  .sFoot .row{display:flex;align-items:baseline;gap:2.6mm;margin-bottom:1mm}
-  .sFoot .row .k{color:var(--ph1);font-size:2.4mm;flex:0 0 auto;letter-spacing:.02em}
-  .sFoot .row b{font-weight:700;color:var(--ink);letter-spacing:.03em}
-  /* 手填字段给一点提示：虚线底，点进去才亮 */
-  .scard .ed{outline:none;border-bottom:.3mm dotted var(--line);padding-bottom:.1mm}
-  .scard .ed:focus{background:rgba(133,206,209,.28);box-shadow:0 0 0 .4mm var(--aqua)}
-  .sTop .ty.ed{border-bottom:none;padding:.7mm 2mm}
+  .sName{font-size:4.4mm;font-weight:600;line-height:1.25;margin-top:1.6mm;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sAttrs{margin-top:2.8mm;display:flex;flex-direction:column;gap:1.2mm;font-size:3mm}
+  .sAttrs .ar{display:flex;gap:2.2mm;align-items:baseline;min-width:0}
+  .sAttrs em{font-style:normal;color:var(--ph1);flex:0 0 auto;letter-spacing:.06em;font-size:2.6mm}
+  .sAttrs span{color:var(--ink2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 价格：展示价压大字，吊牌价小字跟在后面但不划线（划线显廉价） */
+  .sPrice{margin-top:2.8mm;display:flex;align-items:baseline;gap:1.2mm;border-top:.3mm solid var(--line);padding-top:2.8mm}
+  .sPrice i{font-style:normal;font-size:3.9mm;font-weight:700;color:var(--red);line-height:1}
+  .sPrice b{font-size:7.6mm;font-weight:800;line-height:1;color:var(--red);letter-spacing:-.01em}
+  .sPrice s{font-size:2.8mm;color:var(--ph1);text-decoration:none;margin-left:1.4mm}
+  /* 卖点：最多三条，多了 A6 塞不下 */
+  .sSell{margin-top:2.4mm;list-style:none;display:flex;flex-direction:column;gap:1.1mm}
+  .sSell li{font-size:3mm;line-height:1.35;color:var(--ink2);padding-left:3.4mm;position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sSell li::before{content:"";position:absolute;left:0;top:1.1mm;width:1.3mm;height:1.3mm;background:var(--deep);border-radius:50%}
 
   @media print{
     /* 宿主（豆包/飞书网页应用）会给 <html> 加 padding-top:64px 给自己的工具条让位，
@@ -346,9 +341,19 @@
     /* 样衣卡：A4 竖版 2×2，四张连线裁开。尺寸 105×148 正好 2 列 × 2 行 = 210×296，
        留 1mm 余量给纸张误差；虚线画在卡片内侧，裁的时候不会切到内容 */
     body[data-card="sample"] .sdeck{
-      display:grid!important;grid-template-columns:105mm 105mm;grid-auto-rows:148mm;
-      gap:0;padding:0;width:210mm;justify-content:start;
+      display:block!important;width:210mm;padding:0;margin:0;
     }
+    body[data-card="sample"] .spage{
+      display:block!important;position:relative!important;
+      width:210mm;height:296mm;padding:0;margin:0;
+      break-inside:avoid;page-break-inside:avoid;
+      break-after:page;page-break-after:always;
+    }
+    /* 四张卡绝对定位到四个角：交给网格自己排，Chrome 分页会把第 4 张甩到下一页 */
+    body[data-card="sample"] .spage .scard{
+      position:absolute!important;width:105mm;height:148mm;margin:0;
+    }
+    body[data-card="sample"] .spage.last{break-after:auto;page-break-after:auto}
     body[data-card="sample"] .scard{
       box-shadow:none;width:105mm;height:148mm;break-inside:avoid;
       outline:.2mm dashed #cfc8ba;outline-offset:-.2mm;
@@ -791,9 +796,10 @@
   function setCat(c){ CAT = c; render(); }
   function setView(v){ VIEW = v; render(); }
 
-  /* ==================== 样衣卡（样衣间挂卡） ====================
-     一张 A6 竖卡 105×148，A4 上 2×2 拼四张，裁开挂到样衣上；
-     只读手卡里已有的数据，样衣自己的编号 / 状态 / 到样日期是卡上手填的 */
+  /* ==================== 样衣展示卡 ====================
+     一张 A6 竖卡 105×148，A4 上 2×2 拼四张，给买手 / 客户看样订货用。
+     内容全部来自手卡：款号、品名、颜色尺码面料、售价与吊牌价、卖点前三条。
+     这里没有生产流程字段（初样 / 版师 / 到样日期），那是打样板卡，不是这张 */
   var CARD = 'hand';
 
   function setCard(mode){
@@ -817,36 +823,29 @@
     st.textContent = '@page{size:A4 ' + (portrait ? 'portrait' : 'landscape') + ';margin:0}';
   }
 
-  function ymd(){
-    var d = new Date(), p = function(n){ return n < 10 ? '0' + n : '' + n; };
-    return p(d.getFullYear() % 100) + p(d.getMonth() + 1) + p(d.getDate());
-  }
-
   function buildSampleCards(){
-    snapshotSample();
     var host = q1('#sdeck');
-    var list = qa1('#deck > .card').filter(function(c){ return !c.hidden; });
+    /* 导入多款时卡在 #deck 里；单款模式（空白模板 / 示例）卡直接挂在 body 上，
+       所以不能只看 #deck，否则单款切过来是张空白的 000000 */
+    var list = qa1('.card').filter(function(c){ return !c.hidden; });
     host.innerHTML = '';
     if(!list.length) list = [q1('#c1')];
-    list.forEach(function(card, i){ host.appendChild(makeSampleCard(card, i)); });
+    /* 每 4 张包一页，打印时正好一张 A4（2×2） */
+    for(var i = 0; i < list.length; i += 4){
+      var page = document.createElement('div');
+      page.className = 'spage' + (i + 4 >= list.length ? ' last' : '');
+      list.slice(i, i + 4).forEach(function(card, k){
+        var el = makeSampleCard(card);
+        /* 打印时靠这两个值把四张卡钉在 A4 的四个角，见 print 里的 .spage 规则 */
+        el.style.left = (k % 2 ? '105mm' : '0');
+        el.style.top  = (k < 2 ? '0' : '148mm');
+        page.appendChild(el);
+      });
+      host.appendChild(page);
+    }
   }
 
-  /* 卡片上手填的东西（状态 / 备注 / 到样日期 / 版师 / 样衣类型）按款号暂存，
-     切回手卡、再切回来或者重新导入时不会白填 */
-  var SAMPLE_KEEP = {};
-
-  function snapshotSample(){
-    qa1('#sdeck .scard').forEach(function(sc){
-      var ce = sc.querySelector('.sCode');
-      var code = ce ? cleanVal(ce.textContent) : '';
-      if(!code) return;
-      var o = {};
-      qa1('[data-f]', sc).forEach(function(e){ o[e.getAttribute('data-f')] = e.innerHTML; });
-      SAMPLE_KEEP[code] = o;
-    });
-  }
-
-  function makeSampleCard(card, i){
+  function makeSampleCard(card){
     var txt = function(sel){ var e = card.querySelector(sel); return e ? cleanVal(e.textContent) : ''; };
     var code  = txt('.code');
     var name  = txt('.ttlBar .n');
@@ -854,49 +853,40 @@
     var color = txt('.fields .f[data-k="color"] .v');
     var size  = txt('.fields .f[data-k="sizeRange"] .v');
     var fab   = txt('.fields .f[data-k="fabric"] .v');
-    var fit   = txt('.fields .f[data-k="fit"] .v');
     var season= txt('.fields .f[data-k="season"] .v');
+    var price = cleanNum(txt('.priceRow .num'));
+    var tag   = cleanNum(txt('.priceRow .was s i'));
     var img   = card.querySelector('.photo img');
     var src   = (img && img.getAttribute('src')) || '';
-    var seq   = (i + 1) < 10 ? '0' + (i + 1) : String(i + 1);
+
+    /* 卖点 A6 只放得下三条，多的留给手卡 */
+    var sell = qa1('.sell .item .txt', card)
+      .map(function(e){ return cleanVal(e.textContent); })
+      .filter(function(t){ return t; })
+      .slice(0, 3);
 
     var attr = function(l, v){
-      return '<div class="r"><i>' + l + '</i><b title="' + esc2s(v) + '">' + esc2s(v || '—') + '</b></div>';
+      return '<div class="ar"><em>' + l + '</em><span title="' + esc2s(v) + '">' + esc2s(v || '—') + '</span></div>';
     };
 
     var el = document.createElement('div');
     el.className = 'scard';
     el.innerHTML =
       '<div class="sTop"><span class="br">' + esc2s(brand || '童装') + '</span>' +
-        '<span class="ty ed" data-f="ty" contenteditable>初样</span></div>' +
-      '<div class="sBody">' +
+        '<span class="se">' + esc2s(season) + '</span></div>' +
+      '<div class="sPic">' + (src ? '<img src="' + src + '" alt="">' : '<span>样衣图</span>') + '</div>' +
+      '<div class="sMain">' +
         '<div class="sCode">' + esc2s(code || '款号') + '</div>' +
         '<div class="sName">' + esc2s(name || '品名') + '</div>' +
-        '<div class="sMid">' +
-          '<div class="sPic">' + (src ? '<img src="' + src + '" alt="">' : '<span>样衣图</span>') + '</div>' +
-          '<div class="sAttrs">' +
-            attr('颜色', color) + attr('尺码', size) + attr('面料', fab) +
-            attr('版型', fit) + attr('季节', season) +
-          '</div>' +
+        '<div class="sAttrs">' +
+          attr('颜色', color) + attr('尺码', size) + attr('面料', fab) +
         '</div>' +
-        '<div class="sState"><b>状态</b><span class="ed" data-f="state" contenteditable>在样</span></div>' +
-        '<div class="sNote"><div class="k">修改意见 / 备注</div>' +
-          '<div class="v" data-f="note" contenteditable></div></div>' +
-      '</div>' +
-      '<div class="sFoot">' +
-        '<div class="row"><span class="k">样衣编号</span><b>YS' + ymd() + '-' + seq + '</b></div>' +
-        '<div class="row"><span class="k">到样日期</span><span class="ed" data-f="date" contenteditable>—</span>' +
-          '<span class="k" style="margin-left:auto">版师</span><span class="ed" data-f="master" contenteditable>—</span></div>' +
+        '<div class="sPrice"><i>¥</i><b>' + esc2s(price || '—') + '</b>' +
+          (tag ? '<s>吊牌 ¥' + esc2s(tag) + '</s>' : '') + '</div>' +
+        (sell.length ? '<ul class="sSell">' + sell.map(function(t){
+          return '<li>' + esc2s(t) + '</li>';
+        }).join('') + '</ul>' : '') +
       '</div>';
-
-    /* 之前手填过的值捡回来 */
-    var keep = SAMPLE_KEEP[code];
-    if(keep){
-      qa1('[data-f]', el).forEach(function(e){
-        var v = keep[e.getAttribute('data-f')];
-        if(v) e.innerHTML = v;
-      });
-    }
     return el;
   }
 
@@ -2791,3 +2781,5 @@
 </script>
 </body>
 </html>
+
+
