@@ -102,6 +102,19 @@
   @media (max-width:1150px){
     .tb h1,.tb .lbl.catCtl,.tb .divider{display:none}
   }
+  /* 再窄一点（内嵌浏览器 / 分屏，1000px 上下）：整条工具栏收一档，
+     否则「打印」会被挤到第二行，卡片区整体往下跳 */
+  @media screen and (max-width:1080px){
+    .tb{padding:7px 12px;gap:6px}
+    .tb .cardSeg button{padding:5px 8px;font-size:11px}
+    .tb .lbl{font-size:11px}
+    .seg button{padding:5px 9px;font-size:11.5px}
+    .ghostbtn{padding:6px 10px;font-size:11.5px}
+    .btn{padding:7px 12px;font-size:12px}
+    .swatch{gap:4px}
+    .swatch b{width:18px;height:18px}
+    .deckBar b,.deckBar select,.navSel>button{font-size:11.5px}
+  }
   /* 4K 屏（CSS 视口 ≥2400）：工具栏整体放大一档。
      12.5px 的字在 4K 上只有 1080p 的一半大，不放大用起来费眼 */
   @media screen and (min-width:2400px){
@@ -156,6 +169,11 @@
   #deck[hidden]{display:none}
 
   .card{width:297mm;height:210mm;background:var(--paper);padding:5mm;box-shadow:0 10px 36px rgba(50,40,30,.2)}
+  /* 窗口比一张 A4 窄（内嵌浏览器、分屏、小笔记本）时整卡等比缩小，
+     不让页面出现横向滚动条——手卡是满版 297mm，1:1 就有 1123px 宽。
+     缩放值由 fitCards() 写进 --cardz，用 body[data-fit] 当开关：
+     打印前 beforeprint 会把开关摘掉，屏幕缩放绝不会带进 A4 分页 */
+  body[data-fit] .card{zoom:var(--cardz,1)}
   /* 宽屏双页：窗口够宽时两页并排，整卡等比缩放刚好塞满两列，5 款不用一路往下滚。
      阈值定在 1700px——再窄就只能缩到 0.7 以下，反而不如单页看得清。
      @media screen 里的规则不会进打印，A4 逐页那份逻辑一点没动 */
@@ -165,6 +183,12 @@
     /* 只有「真有多张卡」时才并排：单款仍然按原尺寸居中，不会被缩成一小张 */
     #deck:has(> .card:nth-child(2)){flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:18px}
     #deck:has(> .card:nth-child(2)) > .card{zoom:min(1,calc((100vw - 88px) / 2312px))}
+  }
+  /* 4K：单张 / 双页都还能再放大一点，1:1 在 4K 上只占中间一小条。
+     这两条只在极宽窗口命中，打印视口不会匹配，不影响出片 */
+  @media screen and (min-width:2400px){
+    .card{zoom:min(1.3,calc((100vw - 120px) / 1123px))}
+    #deck:has(> .card:nth-child(2)) > .card{zoom:min(1.3,calc((100vw - 88px) / 2312px))}
   }
   .card[hidden]{display:none}
   .inner{width:100%;height:100%;border:0.4mm solid var(--line);display:grid;grid-template-columns:121mm 1fr;overflow:hidden}
@@ -842,6 +866,7 @@
     });
     setPageRule(mode === 'sample');
     if(mode === 'sample') buildSampleCards();
+    fitCards();
   }
 
   /* @page 不能按 body 属性挂钩子，只能在切卡型时改写一条 style 里的规则：
@@ -909,12 +934,30 @@
     sd.style.setProperty('--sz', z.toFixed(3));
   }
 
+  /* 手卡：窗口比一张 A4（1123px）窄时整卡等比缩小，宽窗口交给 CSS 的双页规则。
+     用 body[data-fit] 当开关而不用媒体查询——打印前 beforeprint 摘掉开关，
+     屏幕这层缩放就不会被打印兜底的 zoom 检测误认成宿主缩放、算成多一页 */
+  function fitCards(){
+    var b = document.body;
+    if(b.dataset.card === 'sample'){ b.removeAttribute('data-fit'); return; }
+    var z = Math.min(1, (window.innerWidth - 48) / 1123);
+    if(z < 0.995){
+      b.style.setProperty('--cardz', z.toFixed(4));
+      b.dataset.fit = '1';
+    }else{
+      b.removeAttribute('data-fit');
+    }
+  }
+
   var sResizeT;
   window.addEventListener('resize', function(){
-    if(CARD !== 'sample') return;
     clearTimeout(sResizeT);
-    sResizeT = setTimeout(layoutSample, 120);
+    sResizeT = setTimeout(function(){
+      fitCards();
+      if(CARD === 'sample') layoutSample();
+    }, 120);
   });
+  fitCards();
 
   function makeSampleCard(card){
     var txt = function(sel){ var e = card.querySelector(sel); return e ? cleanVal(e.textContent) : ''; };
@@ -2816,6 +2859,11 @@
     document.body.style.setProperty('padding', '0', 'important');
     document.body.style.setProperty('margin', '0', 'important');
 
+    /* 屏幕那层「窄窗整卡等比缩小」先摘掉，否则这里量出来的 z 是它，
+       会被当成宿主套的 zoom 去反向补偿，A4 直接翻倍成两页 */
+    PRINT_FIX.fit = document.body.hasAttribute('data-fit');
+    if(PRINT_FIX.fit) document.body.removeAttribute('data-fit');
+
     var w = q1('.wrap'), c = q1('.card:not([hidden])') || q1('.card');
     if(!w || !c) return;
     var oh = c.offsetHeight || 0;
@@ -2844,6 +2892,7 @@
       if(fix.zoom) fix.wrap.style.setProperty('zoom', fix.zoom, 'important');
       else fix.wrap.style.removeProperty('zoom');
     }
+    if(fix.fit) document.body.setAttribute('data-fit', '1');
   });
 
   /* 在单款里先填了数据再导入多款？模板快照要在初始化时抓，抓的是空白状态 */
